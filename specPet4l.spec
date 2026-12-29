@@ -192,9 +192,12 @@ if os_type == 'darwin':
         with open('appdmg.json', 'w') as newconf:
             newconf.write(confdata)
 
-        os.system(f'sed \"s/PACKAGE_NAME/PET4L {version_str}/\" < \"../contrib/macdeploy/background.svg\" | rsvg-convert -f png -d 72 -p 72 | convert - background.tiff@2x.png')
-        os.system('convert background.tiff@2x.png -resize 500x320 background.tiff.png')
+        # sips ships with macOS. Homebrew has no Intel builds of librsvg or imagemagick.
+        os.system(f'sed \"s/PACKAGE_NAME/PET4L {version_str}/\" < \"../contrib/macdeploy/background.svg\" > background.svg')
+        os.system('sips -s format png background.svg --out background.tiff@2x.png')
+        os.system('sips -z 320 500 background.tiff@2x.png --out background.tiff.png')
         os.system('tiffutil -cathidpicheck background.tiff.png background.tiff@2x.png -out background.tiff')
+        os.remove('background.svg')
         os.remove('background.tiff.png')
         os.system(f'appdmg appdmg.json ../PET4L-v{version_str}-{cpu_arch}-MacOS.dmg')
         os.remove('background.tiff@2x.png')

@@ -55,12 +55,10 @@ jobs:
           - name: macOS
             os: macos-15-intel
             cachepath: ~/Library/Caches/pip
-            packages: imagemagick librsvg
 
           - name: macOS-arm
             os: macos-15
             cachepath: ~/Library/Caches/pip
-            packages: imagemagick librsvg
 
           - name: Windows
             os: windows-2022
@@ -92,7 +90,6 @@ jobs:
           fi
           if [[ ${{ matrix.config.os }} = macos* ]]; then
             npm install -g --no-fund appdmg
-            brew install ${{ matrix.config.packages }}
           fi
           pip install -r requirements.txt
       - name: Build
