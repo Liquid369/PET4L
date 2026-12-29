@@ -98,9 +98,10 @@ def getFunctionName(inDecorator=False):
 
 
 def getRemotePET4Lversion():
+    import certifi
     import requests
     try:
-        resp = requests.get("https://raw.githubusercontent.com/PIVX-Project/PET4L/master/src/version.txt")
+        resp = requests.get("https://raw.githubusercontent.com/PIVX-Project/PET4L/master/src/version.txt", verify=certifi.where(), timeout=30)
         if resp.status_code == 200:
             data = resp.json()
             return data['number']

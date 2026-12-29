@@ -6,6 +6,7 @@
 
 from bitcoinrpc.authproxy import AuthServiceProxy
 
+import certifi
 import http.client as httplib
 import ssl
 import threading
@@ -43,7 +44,7 @@ class RpcClient:
 
         host, port = rpc_host.split(":")
         if rpc_protocol == "https":
-            self.httpConnection = httplib.HTTPSConnection(host, port, timeout=20, context=ssl._create_unverified_context())
+            self.httpConnection = httplib.HTTPSConnection(host, port, timeout=20, context=ssl.create_default_context(cafile=certifi.where()))
         else:
             self.httpConnection = httplib.HTTPConnection(host, port, timeout=20)
 

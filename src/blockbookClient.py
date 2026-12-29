@@ -4,6 +4,7 @@
 # Distributed under the MIT software license, see the accompanying
 # file LICENSE.txt or http://www.opensource.org/licenses/mit-license.php.
 
+import certifi
 import requests
 from misc import getCallerName, getFunctionName, printException, printDbg
 
@@ -66,7 +67,7 @@ class BlockBookClient:
         url = self.url.rstrip('/') + "/api/v2/%s" % method
         if param != "":
             url += "/%s" % param
-        resp = requests.get(url, data={}, verify=True)
+        resp = requests.get(url, verify=certifi.where(), timeout=30)
         if resp.status_code == 200:
             data = resp.json()
             return data

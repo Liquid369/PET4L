@@ -5,6 +5,7 @@
 # file LICENSE.txt or http://www.opensource.org/licenses/mit-license.php.
 
 from random import choice
+import certifi
 import requests
 
 from misc import getCallerName, getFunctionName, printException
@@ -45,13 +46,13 @@ class CryptoIDClient:
         if isTestnet:
             raise Exception("\nNo CryptoID Testnet server\n")
         self.isTestnet = False
-        self.url = "http://chainz.cryptoid.info/pivx/api.dws"
+        self.url = "https://chainz.cryptoid.info/pivx/api.dws"
         self.parameters = {}
 
     def checkResponse(self, parameters):
         key = choice(api_keys)
         parameters['key'] = key
-        resp = requests.get(self.url, params=parameters)
+        resp = requests.get(self.url, params=parameters, verify=certifi.where(), timeout=30)
         if resp.status_code == 200:
             data = resp.json()
             return data
