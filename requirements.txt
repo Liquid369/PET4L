@@ -1,16 +1,18 @@
-wheel==0.45.1
-setuptools==75.8.0
+wheel==0.48.0
+setuptools==84.2.1
+certifi
 python-bitcoinrpc==1.0
+PyQt5>=5.15.13
+requests==2.34.2
+simplejson==4.3.0
+ecdsa==0.19.2
+flake8==7.3.0
+vulture==2.16
+pyinstaller==6.22.3
+# Old on purpose. Ledger no longer updates the PIVX app, and newer releases can
+# stop talking to it. Test on a real device before moving any of these three.
 bitcoin==1.1.42
 trezor==0.11.5
-PyQt5>=5.15.10
-requests==2.32.2
-simplejson==3.19.2
-ecdsa==0.19.0
-importlib-metadata==4.13.0
-flake8==3.8.4
-vulture==2.3
-pyinstaller==6.12.0
 # btchip-python 0.1.32 with a patch to fix a malformed dependency
 # See https://github.com/LedgerHQ/btchip-python/pull/54
 https://github.com/PIVX-Project/btchip-python/archive/e13eab8b0e665bdc23ac4b3890d2a5742303c421.tar.gz
