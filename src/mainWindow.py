@@ -255,14 +255,10 @@ class MainWindow(QWidget):
         self.runInThread(self.checkVersion, (), self.updateVersion)
 
     def checkVersion(self, ctrl):
-        local_version = self.parent.version['number'].split('.')
         self.gitVersion = getRemotePET4Lversion()
-        remote_version = self.gitVersion.split('.')
+        local_version, remote_version = ([int(x) for x in v.split('.')] for v in (self.parent.version['number'], self.gitVersion))
 
-        if (remote_version[0] > local_version[0]) or \
-                (remote_version[0] == local_version[0] and remote_version[1] > local_version[1]) or \
-                (remote_version[0] == local_version[0] and remote_version[1] == local_version[1] and remote_version[2] >
-                 local_version[2]):
+        if remote_version > local_version:
             self.versionMess = '<b style="color:red">New Version Available:</b> %s  ' % (self.gitVersion)
             self.versionMess += '(<a href="https://github.com/PIVX-Project/PET4L/releases/">download</a>)'
         else:
@@ -569,7 +565,7 @@ class MainWindow(QWidget):
             # if testnet flag is changed, update api client and persist setting
             if isTestnet != self.isTestnetRPC:
                 self.isTestnetRPC = isTestnet
-                self.parent.cache['isTestnetRPC'] = persistCacheSetting('isTestnetRPC', isTestnet)
+                self.parent.cache['isTestnetRPC'] = persistCacheSetting('cache_isTestnetRPC', isTestnet)
                 self.apiClient = ApiClient(self)
                 networkChanged = True
         self.sig_RPCstatusUpdated.emit(rpc_index, fDebug)

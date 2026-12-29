@@ -110,12 +110,13 @@ class TabSign:
         self.updateGenericAddress(pk)
 
     def findSpath(self, ctrl, starting_spath, spath_count):
+        # Set before the scan: findSpath_done reads both even when the device call raises
+        self.curr_starting_spath = starting_spath
+        self.curr_spath_count = spath_count
         addy = self.ui.addressLineEdit.text().strip()
         device = self.main_wnd.hwdevice
         self.spath_found, self.spath = device.scanForBip32(self.hwAcc, addy, starting_spath, spath_count,
                                                            self.currIsTestnet)
-        self.curr_starting_spath = starting_spath
-        self.curr_spath_count = spath_count
 
     def findSpath_done(self):
         if self.spath_found:

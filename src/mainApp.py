@@ -7,10 +7,11 @@
 import logging
 import os
 import signal
+import sys
 
 from PyQt5.QtCore import pyqtSignal, QSettings
 from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QMainWindow, QAction
+from PyQt5.QtWidgets import QApplication, QMainWindow, QAction
 from time import time
 
 from database import Database
@@ -34,6 +35,15 @@ def service_shutdown(signum, frame):
     raise ServiceExit
 
 
+def log_uncaught(etype, value, tb):
+    # Without a hook PyQt5 calls abort() on any exception leaving a slot, and the traceback is lost
+    # because the packaged app has no console.
+    if issubclass(etype, (ServiceExit, KeyboardInterrupt)):
+        QApplication.quit()
+        return
+    logging.error("Uncaught exception", exc_info=(etype, value, tb))
+
+
 class App(QMainWindow):
     # Signal emitted from database
     sig_changed_rpcServers = pyqtSignal()
@@ -47,6 +57,7 @@ class App(QMainWindow):
 
         # Initialize Logs
         initLogs()
+        sys.excepthook = log_uncaught
         super().__init__()
         self.app = app
 
