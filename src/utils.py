@@ -128,7 +128,9 @@ def electrum_sig_hash(message):
     """
     Based on project: https://github.com/chaeplin/dashmnb.
     """
-    padded = b'\x18DarkNet Signed Message:\n' + num_to_varint(len(message)) + from_string_to_bytes(message)
+    message = from_string_to_bytes(message)
+    # Length in bytes, as PIVX Core hashes it, not in characters
+    padded = b'\x18DarkNet Signed Message:\n' + num_to_varint(len(message)) + message
     return dbl_sha256(padded)
 
 

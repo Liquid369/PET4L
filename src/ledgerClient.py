@@ -124,7 +124,7 @@ class LedgerApi(QObject):
         prev_transaction = bitcoinTransaction(bytearray.fromhex(raw_tx))
 
         utxo_tx_index = utxo['vout']
-        if utxo_tx_index < 0 or utxo_tx_index > len(prev_transaction.outputs):
+        if utxo_tx_index < 0 or utxo_tx_index >= len(prev_transaction.outputs):
             raise Exception('Incorrect value of outputIndex for UTXO %s-%d' %
                             (utxo['txid'], utxo['vout']))
 
@@ -302,13 +302,12 @@ class LedgerApi(QObject):
                 rLength = self.signature[3]
                 r = self.signature[4: 4 + rLength]
                 if len(self.signature) > 4 + rLength + 1:
-                    sLength = self.signature[4 + rLength + 1]
                     if len(self.signature) > 4 + rLength + 2:
                         s = self.signature[4 + rLength + 2:]
-                        if rLength == 33:
-                            r = r[1:]
-                        if sLength == 33:
-                            s = s[1:]
+                        # DER drops leading zeros and adds one when the top bit is set. The compact
+                        # format needs 32 bytes each: about 1 signature in 200 came out short.
+                        r = r[-32:].rjust(32, b'\0')
+                        s = s[-32:].rjust(32, b'\0')
 
                         work = bytes(chr(27 + 4 + (self.signature[0] & 0x01)), "utf-8") + r + s
                         printOK("Message signed")
