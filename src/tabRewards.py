@@ -132,7 +132,8 @@ class TabRewards:
             txidn = int(self.ui.rewardsList.box.item(idx, 3).text())
             selection.append(self.caller.parent.db.getReward(txid, txidn))
 
-        return selection
+        # None when a reload cleared the table while its rows were still displayed
+        return [x for x in selection if x is not None]
 
     def loadSelection(self):
         # Check dongle
@@ -184,6 +185,9 @@ class TabRewards:
                 return
 
             utxos = self.caller.apiClient.getAddressUtxos(self.curr_addr)
+            if utxos is None:
+                printError(getCallerName(), getFunctionName(), 'API client not responding.')
+                return
             total_num_of_utxos = len(utxos)
 
             curr_utxo = 0
@@ -194,7 +198,7 @@ class TabRewards:
                 if u['rawtx'] is None:
                     printDbg("Unable to get raw TX with hash=%s from RPC server." % u['txid'])
                     # Don't save UTXO if raw TX is unavailable
-                    utxos.remove(u)
+                    continue
                 u['staker'] = ""
                 p2cs, u['coinstake'] = IsPayToColdStaking(u['rawtx'], u['vout'])
                 if p2cs:
@@ -298,7 +302,7 @@ class TabRewards:
 
         if inputs is None:
             # send from single path
-            num_of_inputs = len(self.selectedRewards)
+            num_of_inputs = len(self.selectedRewards or [])
         else:
             # bulk send
             num_of_inputs = sum([len(x['utxos']) for x in inputs])
@@ -343,12 +347,14 @@ class TabRewards:
         except DisconnectedException:
             self.caller.hwStatus = 0
             self.caller.updateHWleds()
+            self.AbortSend()
 
         except Exception as e:
             err_msg = "Error while preparing transaction. <br>"
             err_msg += "Probably Blockchain wasn't synced when trying to fetch raw TXs.<br>"
             err_msg += "<b>Wait for full synchronization</b> then hit 'Load/Refresh'"
             printException(getCallerName(), getFunctionName(), err_msg, e.args)
+            self.AbortSend()
 
     def removeSpentRewards(self):
         for utxo in self.selectedRewards:
@@ -364,9 +370,10 @@ class TabRewards:
                 printDbg("Raw signed transaction: " + tx_hex)
                 printDbg("Amount to send :" + amount_to_send)
 
-                if len(tx_hex) > 90000:
+                # Two hex characters per byte. PIVX Core relays up to MAX_STANDARD_TX_SIZE, 100000 bytes.
+                if len(serialized_tx) > 90000:
                     mess = "Transaction's length exceeds 90000 bytes. Select less UTXOs and try again."
-                    self.caller.myPopUp2(QMessageBox.Warning, 'transaction Warning', mess)
+                    myPopUp_sb(self.caller, "crit", 'transaction Warning', mess)
 
                 else:
                     decodedTx = None
@@ -436,10 +443,9 @@ class TabRewards:
 
             # update suggested fee and selected rewards
             estimatedTxSize = (44 + numOfInputs * 148) * 1.0 / 1000  # kB
-            feePerKb = self.caller.rpcClient.getFeePerKb()
-            self.suggestedFee = round(feePerKb * estimatedTxSize, 8)
+            self.suggestedFee = round(self.feePerKb * estimatedTxSize, 8)
             printDbg("estimatedTxSize is %s kB" % str(estimatedTxSize))
-            printDbg("suggested fee is %s PIV (%s PIV/kB)" % (str(self.suggestedFee), str(feePerKb)))
+            printDbg("suggested fee is %s PIV (%s PIV/kB)" % (str(self.suggestedFee), str(self.feePerKb)))
 
             self.ui.selectedRewardsLine.setText(str(round(total / 1e8, 8)))
 

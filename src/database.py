@@ -479,8 +479,8 @@ class Database:
             utxo['confirmations'] = row[3]
             utxo['script'] = row[4]
             utxo['receiver'] = row[5]
-            utxo['coinstake'] = row[6]
-            utxo['staker'] = row[7]
+            utxo['staker'] = row[6]
+            utxo['coinstake'] = row[7]
             rewards.append(utxo)
 
         return rewards
@@ -492,7 +492,7 @@ class Database:
             cursor.execute("INSERT OR REPLACE INTO UTXOS "
                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                            (utxo['txid'], utxo['vout'], utxo['satoshis'], utxo['confirmations'],
-                            utxo['script'], utxo['receiver'], utxo['coinstake'], utxo['staker']))
+                            utxo['script'], utxo['receiver'], utxo['staker'], utxo['coinstake']))
         except Exception as e:
             err_msg = 'error adding reward UTXO to DB'
             printException(getCallerName(), getFunctionName(), err_msg, e)

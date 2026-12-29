@@ -97,7 +97,7 @@ class HWdevice(QObject):
 
         for i in range(starting_spath, starting_spath + spath_count):
             printDbg("HW: checking path... %d'/0/%d" % (account, i))
-            curr_addr = self.api.scanForAddress(account, i, isTestnet)
+            curr_addr = self.api.scanForAddress(account, i, isTestnet=isTestnet)
 
             if curr_addr == address:
                 found = True
